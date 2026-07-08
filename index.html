@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Squat 1RM Calculator — Estimate Max &amp; Training Percentages</title>
+  <meta name="description" content="Free squat 1RM calculator. Estimate your one-rep max from weight &amp; reps using Epley, Brzycki &amp; more. Get training percentages, rep max table &amp; strength standards.">
+  <meta name="google-site-verification" content="uz_j2c_UOuyTXyW6W87egnN8gHCyfSqm3kyY_XEx62w" />
+  <meta name="theme-color" content="#15803D">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --primary:#15803D;--primary-dark:#166534;--primary-light:#DCFCE7;
+      --accent:#22C55E;--ink:#14532D;--muted:#64748B;--line:#E2E8F0;
+      --bg:#F0FDF4;--card:#fff;--radius:16px;
+      --shadow:0 8px 32px rgba(21,128,61,.08);
+      --ok:#059669;--warn:#D97706;
+    }
+    body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:#1E293B;line-height:1.65;font-size:15px}
+    .container{max-width:1080px;margin:0 auto;padding:0 20px}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:16px 0;position:sticky;top:0;z-index:10}
+    .logo{font-size:20px;font-weight:800;color:var(--primary);text-decoration:none}
+    .hero{padding:40px 0 24px;text-align:center;background:linear-gradient(165deg,#DCFCE7,#BBF7D0 50%,#F0FDF4)}
+    .hero-badge{display:inline-block;background:var(--primary-light);color:var(--primary-dark);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;padding:6px 14px;border-radius:999px;margin-bottom:12px}
+    .hero h1{font-size:clamp(26px,4vw,38px);font-weight:800;color:var(--ink);margin-bottom:8px}
+    .hero p{max-width:640px;margin:0 auto;color:var(--muted);font-size:15px}
+    .metrics{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+    .metric-pill{padding:8px 14px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:700;color:var(--ink)}
+    .metric-pill span{color:var(--primary)}
+    .layout{display:grid;grid-template-columns:1fr 280px;gap:24px;align-items:start;margin:28px 0}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px}
+    .card h2{font-size:18px;font-weight:800;color:var(--ink);margin-bottom:4px}
+    .card .sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+    .sec-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--primary-dark);margin:18px 0 10px}
+    .sec-label:first-of-type{margin-top:0}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px}
+    label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:5px}
+    .input,.select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:11px;font:inherit;font-size:14px;font-weight:600;background:#fff}
+    .input:focus,.select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(21,128,61,.12)}
+    .hint{font-size:12px;color:var(--muted);padding:11px 12px;background:#F8FAFC;border-radius:10px;border-left:3px solid var(--accent);margin-bottom:16px}
+    .opt-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    .opt-btn{padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--muted)}
+    .opt-btn.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary-dark)}
+    .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+    .btn-main{flex:1;min-width:140px;padding:14px 20px;background:linear-gradient(135deg,#22C55E,#15803D);color:#fff;border:none;border-radius:11px;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+    .btn-ghost{padding:14px 20px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font:inherit;font-size:14px;font-weight:700;cursor:pointer;color:var(--muted)}
+    .results{display:none;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+    .results.show{display:block}
+    .plan-preview{margin-top:24px;padding-top:22px;border-top:1px dashed var(--line)}
+    .plan-preview.hide{display:none}
+    .plan-preview h3{font-size:15px;font-weight:800;color:var(--ink);margin-bottom:4px}
+    .plan-preview .pv-sub{font-size:13px;color:var(--muted);margin-bottom:16px}
+    .preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+    .preview-cell{background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:12px;padding:14px;text-align:center}
+    .preview-cell .k{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+    .preview-cell .v{font-size:14px;font-weight:800;color:#94A3B8}
+    .result-hero{text-align:center;color:#fff;border-radius:18px;padding:26px;margin-bottom:16px;background:linear-gradient(145deg,#22C55E,#15803D)}
+    .result-hero .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;opacity:.92}
+    .result-hero .val{font-size:clamp(32px,7vw,52px);font-weight:900;margin:8px 0 4px}
+    .result-hero .sub{font-size:14px;opacity:.9}
+    .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+    .result-cell{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+    .result-cell .k{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+    .result-cell .v{font-size:14px;font-weight:800;color:var(--primary-dark)}
+    .result-cell .v.ok{color:var(--ok)}
+    .pct-table,.formula-table{width:100%;border-collapse:collapse;font-size:13px;margin:16px 0}
+    .pct-table th,.pct-table td,.formula-table th,.formula-table td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+    .pct-table th,.formula-table th{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--muted);background:#F8FAFC}
+    .pct-table td:last-child,.pct-table th:last-child,.formula-table td:last-child,.formula-table th:last-child{text-align:right;font-weight:700}
+    .pct-table tr.highlight td,.formula-table tr.highlight td{background:var(--primary-light);font-weight:700}
+    .pct-wrap{max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:12px}
+    .pct-wrap .pct-table{margin:0}
+    .level-bar{display:flex;height:28px;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin:16px 0}
+    .level-seg{flex:1;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#fff;text-transform:uppercase;opacity:.4}
+    .level-seg.on{opacity:1;box-shadow:inset 0 0 0 2px #fff}
+    .level-seg.l1{background:#94A3B8}.level-seg.l2{background:#64748B}.level-seg.l3{background:#D97706}
+    .level-seg.l4{background:#2563EB}.level-seg.l5{background:#15803D}
+    .summary-table{width:100%;border-collapse:collapse;font-size:14px}
+    .summary-table td{padding:9px 0;border-bottom:1px solid var(--line)}
+    .summary-table td:first-child{color:var(--muted);font-weight:600;width:52%}
+    .summary-table td:last-child{font-weight:700;text-align:right}
+    .tip-box,.note-box{margin-top:12px;padding:12px;border-radius:10px;font-size:12px;line-height:1.6}
+    .tip-box{background:var(--primary-light);border:1px solid #BBF7D0;color:var(--primary-dark)}
+    .note-box{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E}
+    .sidebar{display:flex;flex-direction:column;gap:14px}
+    .sidebar-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+    .sidebar-card h3{font-size:14px;font-weight:800;margin-bottom:10px}
+    .ref-table{width:100%;font-size:12px;border-collapse:collapse}
+    .ref-table td{padding:6px 0;border-bottom:1px dashed var(--line)}
+    .ref-table td:last-child{text-align:right;font-weight:700}
+    .sidebar-list{list-style:none;font-size:12px;color:var(--muted);line-height:1.9}
+    .guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+    .guide-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+    .guide-card h2{font-size:16px;font-weight:800;margin-bottom:8px}
+    .guide-card p,.guide-card li{font-size:14px;color:var(--muted)}
+    .guide-card ul{padding-left:18px;margin-top:6px}
+    .formula-box{background:#F8FAFC;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:ui-monospace,monospace;font-size:13px;line-height:1.8;margin:12px 0;color:var(--ink)}
+    details{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+    details[open]{border-color:var(--primary)}
+    summary{padding:13px 16px;font-weight:700;cursor:pointer;list-style:none;font-size:14px}
+    summary::-webkit-details-marker{display:none}
+    details p{padding:0 16px 14px;font-size:13px;color:var(--muted);line-height:1.65}
+    footer{text-align:center;padding:24px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);background:#fff;margin-top:20px}
+    .ad-top,.ad-sidebar,.ad-bottom,.ad-mid{display:flex;justify-content:center;align-items:center;margin:16px auto;overflow:hidden;min-height:50px}
+    .ad-top{width:100%;max-width:728px;min-height:90px}
+    .ad-mid{width:100%;max-width:728px;min-height:90px;margin:8px auto 24px}
+    .ad-sidebar{width:100%;max-width:300px;min-height:250px;border-radius:var(--radius)}
+    .ad-bottom{width:100%;max-width:320px;min-height:50px}
+    .sec-title{font-size:18px;font-weight:800;margin-bottom:12px;color:var(--ink)}
+    @media(max-width:860px){
+      .layout,.form-grid,.result-grid,.guide-grid,.preview-grid{grid-template-columns:1fr}
+      .level-seg{font-size:6px}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container"><a href="#" class="logo">Squat 1RM Calculator</a></div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <span class="hero-badge">Epley · Brzycki · NSCA percentages</span>
+    <h1>Squat 1RM Calculator</h1>
+    <p>Estimate your back squat one-rep max from any weight &amp; rep combo. Compare formulas, get training percentages, rep-max tables &amp; bodyweight strength standards — inspired by ExRx, Symmetric Strength &amp; Starting Strength.</p>
+    <div class="metrics">
+      <div class="metric-pill"><span>5 formulas</span> averaged</div>
+      <div class="metric-pill"><span>50–100%</span> training table</div>
+      <div class="metric-pill"><span>1–10 reps</span> recommended input</div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="ad-top">
+    <script>atOptions={'key':'b31a21d357a574f5abfe948e08497cc3','format':'iframe','height':90,'width':728,'params':{}};</script>
+    <script src="https://www.highperformanceformat.com/b31a21d357a574f5abfe948e08497cc3/invoke.js"></script>
+    <script data-cfasync="false" src="https://adsterra-xxx1.js"></script>
+  </div>
+</div>
+
+<div class="container">
+  <div class="layout">
+    <main class="card">
+      <h2>Calculate your squat 1RM</h2>
+      <p class="sub">Enter the heaviest weight you squatted for a given rep count (1–10 reps). Best accuracy at 3–6 reps with good form to parallel or below.</p>
+
+      <div class="sec-label">Units</div>
+      <div class="opt-row" id="unitRow">
+        <button type="button" class="opt-btn active" data-unit="kg">Kilograms (kg)</button>
+        <button type="button" class="opt-btn" data-unit="lb">Pounds (lb)</button>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="weight" id="weightLbl">Weight lifted (kg)</label>
+          <input class="input" type="number" id="weight" value="100" min="20" max="500" step="0.5">
+        </div>
+        <div>
+          <label for="reps">Reps completed</label>
+          <input class="input" type="number" id="reps" value="5" min="1" max="12">
+        </div>
+        <div>
+          <label for="bodyweight">Bodyweight <span style="font-weight:400;text-transform:none">(optional)</span></label>
+          <input class="input" type="number" id="bodyweight" placeholder="e.g. 80" min="40" max="200" step="0.5">
+        </div>
+        <div>
+          <label for="squatType">Squat type</label>
+          <select class="select" id="squatType">
+            <option value="back" selected>Back squat (high bar)</option>
+            <option value="low">Back squat (low bar)</option>
+            <option value="front">Front squat</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sec-label">Quick presets</div>
+      <div class="opt-row" id="presetRow">
+        <button type="button" class="opt-btn" data-w="60" data-r="10">60×10</button>
+        <button type="button" class="opt-btn" data-w="80" data-r="8">80×8</button>
+        <button type="button" class="opt-btn active" data-w="100" data-r="5">100×5</button>
+        <button type="button" class="opt-btn" data-w="120" data-r="3">120×3</button>
+        <button type="button" class="opt-btn" data-w="140" data-r="1">140×1</button>
+      </div>
+
+      <p class="hint">Use a weight you could only do 1–2 more reps with perfect form. Formulas lose accuracy above 10 reps. Always use spotter arms or safety bars when testing heavy singles.</p>
+
+      <div class="btn-row">
+        <button type="button" class="btn-main" id="btnCalc">Calculate 1RM</button>
+        <button type="button" class="btn-ghost" id="btnReset">Reset</button>
+      </div>
+
+      <div class="results" id="results"></div>
+
+      <div class="plan-preview" id="planPreview">
+        <h3>Your 1RM preview</h3>
+        <p class="pv-sub">Enter weight &amp; reps — you'll get a full breakdown like this:</p>
+        <div class="preview-grid">
+          <div class="preview-cell"><div class="k">Est. 1RM</div><div class="v">~117 kg</div></div>
+          <div class="preview-cell"><div class="k">Training</div><div class="v">5×5 @ 94 kg</div></div>
+          <div class="preview-cell"><div class="k">Level</div><div class="v">Intermediate</div></div>
+        </div>
+        <p class="pv-sub" style="margin:0;text-align:center">Includes formula comparison, % table, rep-max chart &amp; programming tips.</p>
+      </div>
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <h3>Training percentages</h3>
+        <table class="ref-table">
+          <tr><td>100%</td><td>1 rep (max)</td></tr>
+          <tr><td>90%</td><td>~4 reps</td></tr>
+          <tr><td>85%</td><td>~6 reps</td></tr>
+          <tr><td>80%</td><td>~8 reps</td></tr>
+          <tr><td>75%</td><td>~10 reps</td></tr>
+          <tr><td>70%</td><td>Volume work</td></tr>
+        </table>
+      </div>
+      <div class="sidebar-card">
+        <h3>Quick example</h3>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:10px">100 kg × 5 reps → est. 1RM ~117 kg · 5×5 at ~94 kg (80%).</p>
+        <button type="button" class="btn-ghost" style="width:100%" id="btnExample">Load example</button>
+      </div>
+      <div class="sidebar-card">
+        <h3>Form checklist</h3>
+        <ul class="sidebar-list">
+          <li>· Hip crease below knee (parallel+)</li>
+          <li>· Neutral spine, braced core</li>
+          <li>· Knees track over toes</li>
+          <li>· Full lockout at top</li>
+        </ul>
+      </div>
+      <div class="ad-sidebar">
+        <script>atOptions={'key':'5b2625d96c11d7b599cea160717bc0f6','format':'iframe','height':250,'width':300,'params':{}};</script>
+        <script src="https://www.highperformanceformat.com/5b2625d96c11d7b599cea160717bc0f6/invoke.js"></script>
+      </div>
+    </aside>
+  </div>
+
+  <section class="guide-grid">
+    <div class="guide-card">
+      <h2>What is 1RM?</h2>
+      <p>One-rep max is the maximum weight you can squat for a single repetition with proper form. Testing a true 1RM is fatiguing and risky — submaximal formulas estimate it from lighter sets.</p>
+      <div class="formula-box">Epley: 1RM = W × (1 + R/30)<br>100 kg × 5 = 100 × 1.167 ≈ 117 kg</div>
+    </div>
+    <div class="guide-card">
+      <h2>Which formula to trust?</h2>
+      <ul>
+        <li><strong>Epley</strong> — most popular, best for 3–6 reps</li>
+        <li><strong>Brzycki</strong> — slightly conservative, good for &lt;10 reps</li>
+        <li><strong>Average of 5</strong> — this calculator's default estimate</li>
+        <li>Accuracy drops above 10 reps or with high fatigue</li>
+      </ul>
+    </div>
+    <div class="guide-card">
+      <h2>Programming with 1RM</h2>
+      <ul>
+        <li><strong>Strength</strong> — 3–5 reps @ 85–90%</li>
+        <li><strong>Hypertrophy</strong> — 6–10 reps @ 70–80%</li>
+        <li><strong>5×5 programs</strong> — ~80% of 1RM</li>
+        <li>Retest estimated 1RM every 6–8 weeks</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="ad-mid">
+    <script data-cfasync="false" src="https://adsterra-xxx2.js"></script>
+  </div>
+
+  <h2 class="sec-title">FAQ</h2>
+  <details>
+    <summary>How accurate is a squat 1RM calculator?</summary>
+    <p>With 3–6 reps and consistent form, Epley and Brzycki estimates are typically within ±5% of a true 1RM for trained lifters. Accuracy decreases above 10 reps, with pause squats, or when form breaks down. Averaging multiple formulas (as this tool does) reduces single-formula error.</p>
+  </details>
+  <details>
+    <summary>What reps should I use to estimate my squat 1RM?</summary>
+    <p>Use the heaviest set of 3–6 reps with perfect form — the "RPE 8–9" range (1–2 reps in reserve). Single-rep input is exact by definition. Avoid sets of 10+ for estimation; muscular endurance skews results high.</p>
+  </details>
+  <details>
+    <summary>Back squat vs front squat 1RM?</summary>
+    <p>Front squat 1RM is typically 80–85% of back squat 1RM for most lifters. This calculator applies a 0.85 multiplier to strength standards when front squat is selected. Formulas themselves use your entered weight regardless of variant.</p>
+  </details>
+  <details>
+    <summary>How much should I squat relative to bodyweight?</summary>
+    <p>General male benchmarks (back squat): 1.0× BW = novice, 1.5× = intermediate, 2.0× = advanced, 2.5×+ = elite. Women typically 0.15–0.25× lower ratios. Enter bodyweight for a relative strength rating.</p>
+  </details>
+  <details>
+    <summary>Is it safe to test my actual 1RM?</summary>
+    <p>True 1RM testing carries injury risk. Warm up thoroughly, use safety bars, and work with a spotter. Submaximal estimation from 3–5 reps is safer for most trainees. Save true max tests for meet prep or structured peaking blocks.</p>
+  </details>
+  <details>
+    <summary>How often should I recalculate?</summary>
+    <p>Update your estimated 1RM every 4–8 weeks during progressive overload, or when your working weights feel significantly easier. Daily fluctuation of ±5% is normal due to sleep, nutrition, and fatigue.</p>
+  </details>
+</div>
+
+<div class="container">
+  <div class="ad-bottom">
+    <script>atOptions={'key':'5a3667e1a909df26029e97d7d01cf2b5','format':'iframe','height':50,'width':320,'params':{}};</script>
+    <script src="https://www.highperformanceformat.com/5a3667e1a909df26029e97d7d01cf2b5/invoke.js"></script>
+    <script data-cfasync="false" src="https://adsterra-xxx3.js"></script>
+  </div>
+</div>
+
+<footer>
+  <div class="container">Squat 1RM Calculator — educational tool based on Epley, Brzycki &amp; NSCA load-prescription guidelines. Not medical advice.</div>
+</footer>
+
+<script>
+(function(){
+  var unit='kg';
+  var LEVELS=['Untrained','Novice','Intermediate','Advanced','Elite'];
+  var LEVEL_BW=[0.75,1.0,1.5,2.0,2.5];
+  var PCT_ROWS=[
+    {pct:100,reps:1,use:'Max test / competition'},
+    {pct:95,reps:2,use:'Heavy doubles'},
+    {pct:93,reps:3,use:'Strength peaking'},
+    {pct:90,reps:4,use:'Strength (5/3/1+)'},
+    {pct:87,reps:5,use:'Strength block'},
+    {pct:85,reps:6,use:'Heavy sets of 6'},
+    {pct:83,reps:7,use:'Hypertrophy-strength'},
+    {pct:80,reps:8,use:'5×5 / volume strength'},
+    {pct:77,reps:9,use:'Hypertrophy'},
+    {pct:75,reps:10,use:'Hypertrophy / GVT'},
+    {pct:70,reps:12,use:'Volume / technique'},
+    {pct:65,reps:15,use:'Warm-up sets / rehab'},
+    {pct:60,reps:20,use:'Deload / mobility'}
+  ];
+
+  function byId(id){return document.getElementById(id);}
+
+  function toDisplay(kg){return unit==='kg'?kg:kg*2.20462;}
+  function fromDisplay(v){return unit==='kg'?v:v/2.20462;}
+  function fmt(w){return (Math.round(w*10)/10).toLocaleString(undefined,{maximumFractionDigits:1});}
+  function unitLbl(){return unit==='kg'?'kg':'lb';}
+
+  function epley(w,r){return w*(1+r/30);}
+  function brzycki(w,r){if(r>=37)return w*r;return w*(36/(37-r));}
+  function lombardi(w,r){return w*Math.pow(r,0.10);}
+  function oconner(w,r){return w*(1+r/40);}
+  function wathan(w,r){return(100*w)/(48.8+53.8*Math.exp(-0.075*r));}
+
+  function repsAtPct(oneRM,pct){
+    var w=oneRM*pct/100;
+    if(w<=0)return 0;
+    var r=Math.round(30*(oneRM/w-1));
+    return Math.max(1,r);
+  }
+
+  function getStrengthLevel(ratio,type){
+    var adj=type==='front'?1/0.85:1;
+    var r=ratio*adj;
+    if(r>=LEVEL_BW[4])return 4;
+    if(r>=LEVEL_BW[3])return 3;
+    if(r>=LEVEL_BW[2])return 2;
+    if(r>=LEVEL_BW[1])return 1;
+    return 0;
+  }
+
+  document.querySelectorAll('#unitRow .opt-btn').forEach(function(b){
+    b.onclick=function(){
+      var oldUnit=unit;
+      unit=b.dataset.unit;
+      var w=parseFloat(byId('weight').value);
+      var bw=parseFloat(byId('bodyweight').value);
+      if(oldUnit==='kg'&&unit==='lb'){if(w)byId('weight').value=Math.round(w*2.20462*10)/10;if(bw)byId('bodyweight').value=Math.round(bw*2.20462*10)/10;}
+      if(oldUnit==='lb'&&unit==='kg'){if(w)byId('weight').value=Math.round(w/2.20462*10)/10;if(bw)byId('bodyweight').value=Math.round(bw/2.20462*10)/10;}
+      document.querySelectorAll('#unitRow .opt-btn').forEach(function(x){x.classList.toggle('active',x.dataset.unit===unit);});
+      byId('weightLbl').textContent='Weight lifted ('+unitLbl()+')';
+    };
+  });
+
+  document.querySelectorAll('#presetRow .opt-btn').forEach(function(b){
+    b.onclick=function(){
+      byId('weight').value=b.dataset.w;
+      byId('reps').value=b.dataset.r;
+      document.querySelectorAll('#presetRow .opt-btn').forEach(function(x){x.classList.remove('active');});
+      b.classList.add('active');
+    };
+  });
+
+  function calculate(scroll){
+    var wDisplay=parseFloat(byId('weight').value);
+    var reps=parseInt(byId('reps').value,10);
+    var bwDisplay=parseFloat(byId('bodyweight').value);
+    var squatType=byId('squatType').value;
+    if(!isFinite(wDisplay)||wDisplay<=0){alert('Enter a valid weight.');return;}
+    if(!isFinite(reps)||reps<1||reps>12){alert('Enter reps between 1 and 12.');return;}
+
+    var w=fromDisplay(wDisplay);
+    if(reps===1){
+      var oneRM=w;
+      var formulas=[{n:'Actual 1RM',v:oneRM}];
+    }else{
+      formulas=[
+        {n:'Epley',v:epley(w,reps)},
+        {n:'Brzycki',v:brzycki(w,reps)},
+        {n:'Lombardi',v:lombardi(w,reps)},
+        {n:"O'Conner",v:oconner(w,reps)},
+        {n:'Wathan',v:wathan(w,reps)}
+      ];
+      oneRM=formulas.reduce(function(s,f){return s+f.v;},0)/formulas.length;
+    }
+
+    var oneRMD=toDisplay(oneRM);
+    var wD=wDisplay;
+
+    var formulaHtml=formulas.map(function(f){
+      return '<tr><td>'+f.n+'</td><td>'+fmt(toDisplay(f.v))+' '+unitLbl()+'</td></tr>';
+    }).join('');
+    formulaHtml+='<tr class="highlight"><td>Average (used)</td><td>'+fmt(oneRMD)+' '+unitLbl()+'</td></tr>';
+
+    var inputPct=Math.round(w/oneRM*100);
+    var pctHtml=PCT_ROWS.map(function(row){
+      var load=toDisplay(oneRM*row.pct/100);
+      var hl=(reps===row.reps||Math.abs(inputPct-row.pct)<=2)?' class="highlight"':'';
+      return '<tr'+hl+'><td>'+row.pct+'%</td><td>'+fmt(load)+' '+unitLbl()+'</td><td>~'+row.reps+' reps</td><td>'+row.use+'</td></tr>';
+    }).join('');
+
+    var levelIdx=-1,ratioStr='—';
+    if(isFinite(bwDisplay)&&bwDisplay>0){
+      var bw=fromDisplay(bwDisplay);
+      var ratio=oneRM/bw;
+      levelIdx=getStrengthLevel(ratio,squatType);
+      ratioStr=(Math.round(ratio*100)/100)+'× BW';
+    }
+
+    var levelBar='';
+    if(levelIdx>=0){
+      levelBar='<div class="level-bar">'+LEVELS.map(function(l,i){
+        return '<div class="level-seg l'+(i+1)+(i===levelIdx?' on':'')+'">'+l+'</div>';
+      }).join('')+'</div>';
+    }
+
+    var fiveByFive=toDisplay(oneRM*0.8);
+    var typeLbl=squatType==='back'?'Back squat (high bar)':squatType==='low'?'Back squat (low bar)':'Front squat';
+
+    byId('results').innerHTML=
+      '<div class="result-hero"><div class="lbl">Estimated squat 1RM</div><div class="val">'+fmt(oneRMD)+' '+unitLbl()+'</div><div class="sub">From '+wD+' '+unitLbl()+' × '+reps+' reps · '+typeLbl+'</div></div>'+
+      '<div class="result-grid">'+
+        '<div class="result-cell"><div class="k">Input set</div><div class="v">'+wD+' × '+reps+'</div></div>'+
+        '<div class="result-cell"><div class="k">% of 1RM used</div><div class="v">'+inputPct+'%</div></div>'+
+        '<div class="result-cell"><div class="k">5×5 weight (80%)</div><div class="v ok">'+fmt(fiveByFive)+' '+unitLbl()+'</div></div>'+
+        '<div class="result-cell"><div class="k">3-rep weight (93%)</div><div class="v">'+fmt(toDisplay(oneRM*0.93))+'</div></div>'+
+        '<div class="result-cell"><div class="k">Strength level</div><div class="v">'+(levelIdx>=0?LEVELS[levelIdx]:'Add BW')+'</div></div>'+
+        '<div class="result-cell"><div class="k">BW ratio</div><div class="v">'+ratioStr+'</div></div>'+
+      '</div>'+
+      (levelBar?'<h3 style="font-size:14px;font-weight:800;margin:16px 0 8px">Relative strength (male benchmarks)</h3>'+levelBar:'')+
+      '<h3 style="font-size:14px;font-weight:800;margin:16px 0 8px">Formula comparison</h3>'+
+      '<table class="formula-table"><thead><tr><th>Formula</th><th>Est. 1RM</th></tr></thead><tbody>'+formulaHtml+'</tbody></table>'+
+      '<h3 style="font-size:14px;font-weight:800;margin:16px 0 8px">Training percentage table</h3>'+
+      '<div class="pct-wrap"><table class="pct-table"><thead><tr><th>%</th><th>Weight</th><th>Est. reps</th><th>Use</th></tr></thead><tbody>'+pctHtml+'</tbody></table></div>'+
+      '<table class="summary-table">'+
+        '<tr><td>Squat type</td><td>'+typeLbl+'</td></tr>'+
+        '<tr><td>Formula average</td><td>'+fmt(oneRMD)+' '+unitLbl()+'</td></tr>'+
+        '<tr><td>90% (strength)</td><td>'+fmt(toDisplay(oneRM*0.9))+' '+unitLbl()+'</td></tr>'+
+        '<tr><td>85% (heavy 5s)</td><td>'+fmt(toDisplay(oneRM*0.85))+' '+unitLbl()+'</td></tr>'+
+        '<tr><td>70% (volume)</td><td>'+fmt(toDisplay(oneRM*0.7))+' '+unitLbl()+'</td></tr>'+
+        (levelIdx>=0?'<tr><td>Next level target</td><td>'+fmt(toDisplay(LEVEL_BW[Math.min(levelIdx+1,4)]*(fromDisplay(bwDisplay)||1)))+' '+unitLbl()+' ('+LEVEL_BW[Math.min(levelIdx+1,4)]+'× BW)</td></tr>':'')+
+      '</table>'+
+      '<p class="tip-box"><strong>Tip:</strong> Run a 5×5 block at '+fmt(fiveByFive)+' '+unitLbl()+' (80%). When all sets feel like RPE 7–8, add 2.5 '+unitLbl()+' next session. Recalculate 1RM every 6 weeks.</p>'+
+      '<p class="note-box"><strong>Note:</strong> Estimates assume competition-standard depth and no pause. Wraps, belts, and squat suits increase loads but aren\'t reflected here. Always prioritize form over estimated numbers.</p>'+
+      '<div class="btn-row" style="margin-top:14px"><button type="button" class="btn-ghost" id="btnCopy">Copy results</button></div>';
+
+    byId('results').classList.add('show');
+    byId('planPreview').classList.add('hide');
+    window._last=byId('results').innerText;
+    byId('btnCopy').onclick=function(){
+      navigator.clipboard.writeText(window._last.replace(/\s+/g,' ').trim()).then(function(){alert('Copied!');});
+    };
+    if(scroll)byId('results').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  function resetForm(){
+    unit='kg';
+    document.querySelectorAll('#unitRow .opt-btn').forEach(function(x){x.classList.toggle('active',x.dataset.unit==='kg');});
+    byId('weightLbl').textContent='Weight lifted (kg)';
+    byId('weight').value='100';byId('reps').value='5';byId('bodyweight').value='';
+    byId('squatType').value='back';
+    document.querySelectorAll('#presetRow .opt-btn').forEach(function(x){x.classList.toggle('active',x.dataset.w==='100');});
+    byId('results').classList.remove('show');byId('results').innerHTML='';
+    byId('planPreview').classList.remove('hide');
+  }
+
+  byId('btnCalc').onclick=function(){calculate(true);};
+  byId('btnReset').onclick=resetForm;
+  byId('btnExample').onclick=function(){resetForm();calculate(true);};
+})();
+</script>
+</body>
+</html>
